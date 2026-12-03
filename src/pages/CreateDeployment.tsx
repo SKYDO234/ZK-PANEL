@@ -248,6 +248,7 @@ export default function CreateDeployment() {
                   Change
                 </button>
               </div>
+              {t.id === "ubuntu" && <div className="inline-alert info">Ubuntu runs as an unprivileged Docker container, not a VPS or virtual machine. It does not include SSH, tmate, systemd, or root package installation.</div>}
               <Field
                 label="Deployment name"
                 required

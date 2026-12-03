@@ -30,7 +30,7 @@ What is real in this mode:
 
 - Minecraft deployments run the `itzg/minecraft-server` container image; the runtime downloads the real `server.jar` for the selected type/version and accepts the EULA only when you explicitly accept it.
 - The plugin installer searches Modrinth, verifies the published SHA-512 hash, writes a real `.jar` into the deployment workspace, and removes it on uninstall. Restart the server to load/unload plugins.
-- Console commands execute through RCON (`rcon-cli`) for Minecraft and through container stdin for other workloads; logs and resource metrics come from Docker.
+- Console commands are sent through container stdin; logs and resource metrics come from Docker. A sent command is not a guarantee that the application executed it.
 - Files, backups, restores, power actions, schedules and Autopilot operate on the real container/workspace.
 
 Codespaces limits: the Codespace can stop/sleep, has finite RAM/disk, and is not an always-on production hosting SLA. GitHub port forwarding is designed for web preview URLs; joining a Minecraft server from a game client may require a dedicated node or a TCP tunnel. The panel, JARs, plugins, console, files and backups are real inside the Codespace.
@@ -142,6 +142,14 @@ For Java servers, when you explicitly accept the Minecraft EULA in startup setti
 The version field suggests releases from the upstream Paper, Purpur, Fabric, Forge, NeoForge, Spigot, Bedrock and Velocity providers. Bedrock suggestions use the community-maintained Bedrock-OSS archive. Provider access is required; if a lookup fails or the selected software is not yet supported, enter the version manually and verify it with the software provider. This list is not a guarantee that every version works with the configured Java image; older releases can require a different Java version.
 
 In real Docker mode, open the deployment's **Console** to inspect output from the container, including output after a crash. Autopilot pauses after three unsuccessful recovery attempts instead of restarting indefinitely. A Docker container being marked running does not necessarily mean Minecraft has finished downloading its JAR or is ready to accept players. If Paper still fails, inspect the last console error, available RAM, disk space, image/network access and EULA; the exact cause cannot be determined without the server's logs. You can disable recovery in the deployment's Autopilot tab while investigating.
+
+### Ubuntu container creation
+
+The Ubuntu ZIYN runs `ubuntu:24.04` as an **unprivileged Docker container**, not a virtual machine or SSH-accessible VPS. The image is included in the default allowlist for new panel and node installations. After upgrading an existing panel, an administrator may need to enable the Ubuntu ZIYN in **ZIYN Library → Ubuntu → Enable template**; ZK does not automatically re-enable templates an administrator may have disabled.
+
+Custom `IMAGE_ALLOWLIST` settings are not changed by the upgrade. Add `ubuntu:24.04` to the comma-separated list on both the panel and the deployment's Docker node, then restart/rebuild those services. For a node installed with `node.sh`, update `/etc/zk-panel-node/node.env` only if it contains a custom list, update the node checkout deliberately, and rebuild its agent using the Compose command in the node installation section. Back up configuration first. A failed initial deployment is refunded; create a new deployment after fixing the configuration.
+
+The container runs as UID 1000 without root privileges. It does not provide SSH or tmate access, systemd, a private kernel, or VPS isolation; `apt install` will not work without root. For those features a separately designed and secured VM/SSH solution is needed. Real Docker provisioning has not been verified in the development sandbox.
 
 ### Install a dedicated node with `node.sh`
 

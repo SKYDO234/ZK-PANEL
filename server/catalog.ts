@@ -428,7 +428,7 @@ export const catalog: Ziyn[] = [
     "ubuntu",
     "Ubuntu",
     "container",
-    "The familiar Ubuntu userland for development and services.",
+    "An unprivileged Ubuntu container for development and services. This is not a virtual machine or VPS.",
     {
       image: "ubuntu:24.04",
       command: ["bash"],

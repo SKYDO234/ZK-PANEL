@@ -236,3 +236,8 @@ test('console shows command errors and retains input for review', async ({ page 
   await expect(page.getByText('Docker reported a console attach error. Check the console before retrying.')).toBeVisible();
   await expect(command).toHaveValue('list');
 });
+
+test('Ubuntu deployment explains that it is an unprivileged container, not a VPS', async ({ page }) => {
+  await page.goto('/servers/new?ziyn=ubuntu');
+  await expect(page.getByText('Ubuntu runs as an unprivileged Docker container, not a VPS or virtual machine.')).toBeVisible();
+});
